@@ -39,7 +39,9 @@ class NewApiImageClient extends ImageClient {
       'model': request.model,
       'prompt': request.prompt,
       'n': 1,
-      'response_format': 'b64_json',
+      // GPT-Image 固定返回 b64_json，OpenAI 的接口不接受 response_format。
+      if (config.type != 'haryai' || !catalogId.startsWith('gpt-image'))
+        'response_format': 'b64_json',
       if (request.size ?? request.nativeDefaults.size case final String size)
         'size': size,
       if (request.quality case final String quality) 'quality': quality,

@@ -52,6 +52,7 @@ import '../../plugins/host.dart';
 import '../../../agent/agent_tool_dispatcher.dart';
 import 'plugin.dart';
 import 'draft.dart';
+import 'haryai.dart';
 import 'minimax.dart';
 import 'openrouter.dart';
 import 'modelgo.dart';
@@ -1777,6 +1778,11 @@ class VideoTaskService {
         transport,
         pollingUrl:
             task.providerState?['queryUrl'] as String? ?? task.pollingUrl,
+      ),
+      VideoProtocol.ark_video when type == 'haryai' => haryaiVideoClient(
+        provider,
+        task.modelId,
+        transport,
       ),
       VideoProtocol.ark_video => ArkVideoClient(
         httpClient: transport,

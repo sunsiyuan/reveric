@@ -1167,7 +1167,7 @@ String? imageComplexityLabelKey(String level) => switch (level) {
 
 List<String> imageModelsForProvider(String providerType) {
   // 自定义配置也只保留用户从密钥目录选择的型号。
-  if (providerType == 'modelgo') {
+  if (providerType == 'modelgo' || providerType == 'haryai') {
     return const [];
   }
   return imageChannelModels[aiProviderTypeConfigFor(

@@ -1,4 +1,4 @@
-// 职责: 验证 HaryAI 固定地址、按模型家族选择的对话接口和对话模型列表。
+// 职责: 验证 HaryAI 固定地址、按模型家族选择的对话接口和分类模型列表。
 // 关联文件:
 //   lib/shared/models/ai_provider.dart
 //   lib/shared/models/provider_brand.dart
@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:reveric/shared/agent/agent_config.dart';
 import 'package:reveric/shared/agent/message.dart';
 import 'package:reveric/shared/models/ai_provider.dart';
+import 'package:reveric/shared/models/image/channels.dart';
 import 'package:reveric/shared/models/provider_brand.dart';
 import 'package:reveric/shared/services/ai/provider_initializer.dart';
 import 'package:reveric/shared/widgets/settings/provider_config_panel.dart';
@@ -56,11 +57,16 @@ Future<http.Request> _chat(String model, Object reply) async {
 }
 
 void main() {
-  test('is a chat-only channel with a fixed address', () {
+  test('offers chat, image and video at a fixed address', () {
     final restored = AiProvider.fromJson(_provider().toJson());
     expect(restored.typeEnum, AiProviderType.haryai);
     expect(restored.effectiveBaseUrl, 'https://api.haryai.com/v1');
-    expect(providerTypePickerKinds('haryai'), [AiModelKind.chat]);
+    expect(providerTypePickerKinds('haryai'), [
+      AiModelKind.chat,
+      AiModelKind.image,
+      AiModelKind.video,
+    ]);
+    expect(imageModelsForProvider('haryai'), isEmpty);
     expect(File(providerLogoAsset('haryai')!).existsSync(), isTrue);
   });
 
@@ -119,7 +125,7 @@ void main() {
     expect((jsonDecode(sent.body) as Map)['model'], 'gpt-6.2-sol');
   });
 
-  test('model list keeps chat models only', () async {
+  test('model list is split by model type', () async {
     late http.Request sent;
     await http.runWithClient(
       () async {
@@ -127,6 +133,15 @@ void main() {
           'claude-opus-5-6',
           'deepseek-flash',
         ]);
+        expect(
+          await fetchProviderModels(_provider(), kind: AiModelKind.image),
+          ['gemini-nano-banana-3'],
+        );
+        // 目录里没有能力声明的视频型号不列出。
+        expect(
+          await fetchProviderModels(_provider(), kind: AiModelKind.video),
+          ['dreamina-seedance-2-5-260628', 'happywan'],
+        );
       },
       () => MockClient((request) async {
         sent = request;
@@ -136,6 +151,8 @@ void main() {
             {'id': 'claude-opus-5-6', 'model_type': 'text'},
             {'id': 'gemini-nano-banana-3', 'model_type': 'image'},
             {'id': 'happywan', 'model_type': 'video'},
+            {'id': 'dreamina-seedance-2-5-260628', 'model_type': 'video'},
+            {'id': 'kling-4.5-preview', 'model_type': 'video'},
             {'id': 'doubao-seed-audio-1-5-261128', 'model_type': 'audio'},
             {'id': 'retired-alias'},
           ],

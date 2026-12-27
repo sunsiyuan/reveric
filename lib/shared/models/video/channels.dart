@@ -2798,6 +2798,56 @@ const _metasoH3Capabilities = VideoModelCapabilities(
 
 // Public model catalog and API examples: https://metaso.cn/minimax-h3
 final _providerVideoModels = <String, Map<String, VideoChannelModel>>{
+  // https://haryai.com/en/docs/video
+  'haryai': {
+    // dreamina- 与同名 doubao- 型号规格相同，差异单独写出。
+    for (final prefix in ['doubao', 'dreamina']) ...{
+      '$prefix-seedance-2-6-261215': _seedanceOmniChannel(
+        catalogId: 'doubao-seedance-2-6-261215',
+        capabilities: const VideoModelCapabilities(
+          resolutions: {'720p', '1080p'},
+        ),
+      ),
+      '$prefix-seedance-2-6-flash-261215': _seedanceOmniChannel(
+        catalogId: 'doubao-seedance-2-6-flash-261215',
+        capabilities: VideoModelCapabilities(
+          resolutions: {if (prefix == 'doubao') '480p', '720p', '1080p'},
+        ),
+      ),
+      '$prefix-seedance-2-5-260628': _seedanceOmniChannel(
+        catalogId: 'doubao-seedance-2-5-260628',
+        capabilities: const VideoModelCapabilities(
+          draft: ConfigValue(
+            VideoDraftCapabilities(
+              resolution: '480p',
+              completionResolution: '1080p',
+              ttlHours: 168,
+            ),
+          ),
+          framesRequireAdaptiveRatio: true,
+        ),
+      ),
+      '$prefix-seedance-2-5-flash-261115': _seedanceOmniChannel(
+        catalogId: 'doubao-seedance-2-5-flash-261115',
+      ),
+      '$prefix-seedance-2-0-260128': const VideoChannelModel(
+        catalogId: 'doubao-seedance-2-0-260128',
+        capabilities: VideoModelCapabilities(
+          resolutions: {'480p', '720p', '1080p'},
+        ),
+      ),
+      '$prefix-seedance-2-0-fast-260128': const VideoChannelModel(
+        catalogId: 'doubao-seedance-2-0-fast-260128',
+      ),
+      '$prefix-seedance-2-0-mini-260615': const VideoChannelModel(
+        catalogId: 'doubao-seedance-2-0-mini-260615',
+      ),
+    },
+    'wan3.0-video':
+        videoChannelModels[VideoProtocol.wan_video]!['wan3.0-video']!,
+    for (final id in ['happywan', 'happywan-unlock'])
+      id: videoChannelModels[VideoProtocol.wan_video]!['happywan']!,
+  },
   'sand_ai': {
     'magi-2': VideoChannelModel(
       catalogId: 'magi-2',

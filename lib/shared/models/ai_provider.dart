@@ -290,6 +290,8 @@ final Map<String, AiProviderTypeConfig> aiProviderTypeConfigs = {
     displayName: 'HaryAI',
     modelIdSource: ModelIdSource.open,
     textModelKinds: _chatOnlyKinds,
+    imageProtocol: ImageProtocol.new_api_images,
+    videoProtocol: VideoProtocol.ark_video,
     fixedBaseUrl: true,
   ),
   'xai': AiProviderTypeConfig(

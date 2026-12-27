@@ -1025,7 +1025,8 @@ Future<List<String>> fetchProviderModels(
   }
   final remoteMedia =
       config.typeEnum == AiProviderType.openrouter ||
-      config.typeEnum == AiProviderType.modelgo;
+      config.typeEnum == AiProviderType.modelgo ||
+      config.typeEnum == AiProviderType.haryai;
   if (kind == AiModelKind.audio && !remoteMedia) {
     return audioModelsForProvider(config.type);
   }
@@ -1176,11 +1177,19 @@ Future<List<String>> fetchProviderModels(
           body['data'] as List,
           cache,
         ),
-      // 目录还包含图片、视频和音频模型，用 model_type 区分。
+      // 各类模型在同一份目录里，用 model_type 区分；视频只列出已登记能力的型号。
       AiProviderType.haryai =>
         (body['data'] as List<dynamic>)
             .cast<Map<String, dynamic>>()
-            .where((m) => m['model_type'] == 'text')
+            .where(
+              (m) => switch (kind) {
+                AiModelKind.image => m['model_type'] == 'image',
+                AiModelKind.video =>
+                  lookupVideoChannelModel(config.type, m['id'] as String) !=
+                      null,
+                _ => m['model_type'] == 'text',
+              },
+            )
             .map((m) => m['id'] as String)
             .toList(),
       _ =>
